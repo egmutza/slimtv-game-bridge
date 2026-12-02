@@ -187,7 +187,9 @@ rm -f "$output_file"
 # Eric's call: every review also gets an independent second opinion from
 # Google's Antigravity CLI (`agy`, Gemini), run side by side with the primary
 # reviewer below. It never replaces the primary verdict, and can delay it
-# by at most agy's 5-minute cap (it usually finishes well before Codex):
+# by at most agy's 10-minute cap (it usually finishes well before Codex;
+# raised from 5 minutes on 2026-12-02, when about half of real reviews were
+# cut off mid-investigation and returned nothing -- Foreman KI-039):
 #  - the primary reviewer's text goes to a staging file, and the real output
 #    file (what scripts/foreman-review-status reads) is written once, at the
 #    very end, with both reviews in it -- a status check never sees half;
@@ -241,7 +243,7 @@ PY
   second_prompt="The project under review is at $repo_root; every relative path below is relative to it. Only files inside it can be read; any other path is refused, so don't try.
 
 $prompt"
-  (cd "$second_workdir" && exec agy --sandbox --settings "$second_settings" --print-timeout 5m -p "$second_prompt" < /dev/null > "$second_file" 2> "$second_log") &
+  (cd "$second_workdir" && exec agy --sandbox --settings "$second_settings" --print-timeout 10m -p "$second_prompt" < /dev/null > "$second_file" 2> "$second_log") &
   second_pid=$!
   # Keeps the heartbeat fresh while agy is still going after the primary
   # reviewer has finished, so a status check reads "still running", not dead.
